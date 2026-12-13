@@ -21,8 +21,8 @@ namespace CarBook.WebUI.Controllers
             ViewBag.v1 = "Bloglar";
             ViewBag.v2 = "Yazarlarımızın Blogları";
 
-            var client = _httpClientFactory.CreateClient();
-            var responseMessage = await client.GetAsync("https://localhost:7014/api/Blogs/GetAllBlogsWithAuthorList");
+            var client = _httpClientFactory.CreateClient("CarBookApi");
+            var responseMessage = await client.GetAsync("api/Blogs/GetAllBlogsWithAuthorList");
 
             if (responseMessage.IsSuccessStatusCode)
             {

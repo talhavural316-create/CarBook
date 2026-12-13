@@ -15,8 +15,8 @@ namespace CarBook.WebUI.ViewComponents.AboutViewComponentss
 
         public async Task<IViewComponentResult> InvokeAsync()
         {
-            var Client = _httpClientFactory.CreateClient();
-            var responsemessage = await Client.GetAsync("https://localhost:7014/api/Abouts");
+            var Client = _httpClientFactory.CreateClient("CarBookApi");
+            var responsemessage = await Client.GetAsync("api/Abouts");
             if(responsemessage.IsSuccessStatusCode)
             {
                 var jsonData = await responsemessage.Content.ReadAsStringAsync();

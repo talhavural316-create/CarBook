@@ -21,8 +21,8 @@ namespace CarBook.WebUI.Controllers
         [HttpGet]
         public async Task<IActionResult> Index()
         {
-            var client = _httpClientFactory.CreateClient();
-            var responseMessage = await client.GetAsync("https://localhost:7014/api/Locations");
+            var client = _httpClientFactory.CreateClient("CarBookApi");
+            var responseMessage = await client.GetAsync("api/Locations");
 
             if (responseMessage.IsSuccessStatusCode)
             {

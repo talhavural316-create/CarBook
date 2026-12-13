@@ -18,8 +18,8 @@ namespace CarBook.WebUI.Controllers
 
         public async Task<IActionResult> Index()
         {
-            var client = _httpClientFactory.CreateClient();
-            var responseMessage = await client.GetAsync("https://localhost:7014/api/Cars/GetCarWithBrand");
+            var client = _httpClientFactory.CreateClient("CarBookApi");
+            var responseMessage = await client.GetAsync("api/Cars/GetCarWithBrand");
             if (responseMessage.IsSuccessStatusCode)
             {
                 var jsonData = await responseMessage.Content.ReadAsStringAsync();
@@ -32,8 +32,8 @@ namespace CarBook.WebUI.Controllers
         [HttpGet]
         public async Task<IActionResult> CreateCar()
         {
-            var client = _httpClientFactory.CreateClient();
-            var responseMessage = await client.GetAsync("https://localhost:7014/api/Brands");
+            var client = _httpClientFactory.CreateClient("CarBookApi");
+            var responseMessage = await client.GetAsync("api/Brands");
             var jsonData = await responseMessage.Content.ReadAsStringAsync();
             var values = JsonConvert.DeserializeObject<List<ResultBrandDto>>(jsonData);
 
@@ -49,19 +49,19 @@ namespace CarBook.WebUI.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateCar(CreateCarDto createCarDto)
         {
-            var client = _httpClientFactory.CreateClient();
+            var client = _httpClientFactory.CreateClient("CarBookApi");
             var jsonData = JsonConvert.SerializeObject(createCarDto);
             StringContent stringContent = new StringContent(jsonData, Encoding.UTF8, "application/json");
 
             // POST isteği GetCarWithBrand'e değil, doğrudan /api/Cars endpoint'ine atılır
-            var responseMessage = await client.PostAsync("https://localhost:7014/api/Cars", stringContent);
+            var responseMessage = await client.PostAsync("api/Cars", stringContent);
             if (responseMessage.IsSuccessStatusCode)
             {
                 return RedirectToAction("Index");
             }
 
             // İstek başarısız olursa sayfa patlamasın diye markaları tekrar yüklüyoruz
-            var brandResponse = await client.GetAsync("https://localhost:7014/api/Brands");
+            var brandResponse = await client.GetAsync("api/Brands");
             var brandJson = await brandResponse.Content.ReadAsStringAsync();
             var brandList = JsonConvert.DeserializeObject<List<ResultBrandDto>>(brandJson);
             ViewBag.BrandValues = brandList.Select(x => new SelectListItem
@@ -74,8 +74,8 @@ namespace CarBook.WebUI.Controllers
         }
         public async Task<IActionResult> RemoveCar(int id)
         {
-            var client = _httpClientFactory.CreateClient();
-            var responseMessage = await client.DeleteAsync($"https://localhost:7014/api/Cars/{id}");
+            var client = _httpClientFactory.CreateClient("CarBookApi");
+            var responseMessage = await client.DeleteAsync($"api/Cars/{id}");
             if (responseMessage.IsSuccessStatusCode)
             {
                 return RedirectToAction("Index");
@@ -85,9 +85,9 @@ namespace CarBook.WebUI.Controllers
         [HttpGet]
         public async Task<IActionResult> UpdateCar(int id)
         {
-            var client = _httpClientFactory.CreateClient();
+            var client = _httpClientFactory.CreateClient("CarBookApi");
 
-            var responseMessage1 = await client.GetAsync("https://localhost:7014/api/Brands");
+            var responseMessage1 = await client.GetAsync("api/Brands");
             var jsonData1 = await responseMessage1.Content.ReadAsStringAsync();
             var values1 = JsonConvert.DeserializeObject<List<ResultBrandDto>>(jsonData1);
             List<SelectListItem> brandValues = (from x in values1
@@ -98,7 +98,7 @@ namespace CarBook.WebUI.Controllers
                                                 }).ToList();
             ViewBag.BrandValues = brandValues;
 
-            var resposenMessage = await client.GetAsync($"https://localhost:7014/api/Cars/{id}");
+            var resposenMessage = await client.GetAsync($"api/Cars/{id}");
             if (resposenMessage.IsSuccessStatusCode)
             {
                 var jsonData = await resposenMessage.Content.ReadAsStringAsync();
@@ -110,10 +110,10 @@ namespace CarBook.WebUI.Controllers
         [HttpPost]
         public async Task<IActionResult> UpdateCar(UpdateCarDto updateCarDto)
         {
-            var client = _httpClientFactory.CreateClient();
+            var client = _httpClientFactory.CreateClient("CarBookApi");
             var jsonData = JsonConvert.SerializeObject(updateCarDto);
             StringContent stringContent = new StringContent(jsonData, Encoding.UTF8, "application/json");
-            var responseMessage = await client.PutAsync("https://localhost:7014/api/Cars", stringContent);
+            var responseMessage = await client.PutAsync("api/Cars", stringContent);
             if (responseMessage.IsSuccessStatusCode)
             {
                 return RedirectToAction("Index");

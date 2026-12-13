@@ -20,8 +20,8 @@ namespace CarBook.WebUI.ViewComponents.RentACarFilterComponents
 
         public async Task<IViewComponentResult> InvokeAsync()
         {
-            var client = _httpClientFactory.CreateClient();
-            var responseMessage = await client.GetAsync("https://localhost:7014/api/Locations");
+            var client = _httpClientFactory.CreateClient("CarBookApi");
+            var responseMessage = await client.GetAsync("api/Locations");
 
             if (responseMessage.IsSuccessStatusCode)
             {

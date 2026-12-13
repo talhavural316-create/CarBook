@@ -2,7 +2,13 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
-builder.Services.AddHttpClient();
+var apiBaseUrl = builder.Configuration["ApiSettings:BaseUrl"];
+builder.Services.AddHttpClient("CarBookApi", client =>
+{
+    client.BaseAddress = new Uri(string.IsNullOrWhiteSpace(apiBaseUrl)
+        ? "https://localhost:7014/"
+        : apiBaseUrl);
+});
 
 var app = builder.Build();
 

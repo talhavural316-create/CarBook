@@ -1,0 +1,107 @@
+@using CarBook.Dto.CarFeatureDtos
+@using CarBook.Dto.FeatureDtos
+@model List<ResultCarFeatureDto>
+@{
+    ViewData["Title"] = "Araç Özellikleri";
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+    var carId = (int)ViewBag.CarId;
+    var carDescription = ViewBag.CarDescription as string;
+    var features = ViewBag.Features as List<ResultFeatureDto> ?? new List<ResultFeatureDto>();
+}
+
+<div class="page-content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-xl-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="card-title">
+                            Araç Özellikleri (Araç #@carId)
+                            @if (!string.IsNullOrWhiteSpace(carDescription))
+                            {
+                                <span> - @carDescription</span>
+                            }
+                        </h4>
+
+                        @if (ViewBag.ErrorMessage != null)
+                        {
+                            <div class="alert alert-warning">@ViewBag.ErrorMessage</div>
+                        }
+                        @if (TempData["ErrorMessage"] != null)
+                        {
+                            <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+                        }
+
+                        @if (carId > 0)
+                        {
+                        <form asp-action="CreateCarFeature" method="post" class="form-inline mb-4">
+                            <input type="hidden" name="CarId" value="@carId" />
+                            <div class="form-group mr-2">
+                                <label for="FeatureId" class="mr-2">Özellik</label>
+                                <select id="FeatureId" name="FeatureId" class="form-control" required>
+                                    <option value="">Özellik seçiniz</option>
+                                    @foreach (var feature in features)
+                                    {
+                                        <option value="@feature.FeatureId">@feature.Name</option>
+                                    }
+                                </select>
+                            </div>
+                            <input type="hidden" name="Available" value="true" />
+                            <button type="submit" class="btn btn-primary">Özellik Ekle</button>
+                        </form>
+                        }
+
+                        <div class="table-responsive">
+                            <table class="table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Özellik</th>
+                                        <th>Durum</th>
+                                        <th>İşlem</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model != null && Model.Count > 0)
+                                    {
+                                        @foreach (var item in Model)
+                                        {
+                                            <tr>
+                                                <td>@item.FeatureName</td>
+                                                <td>
+                                                    <form asp-action="UpdateAvailability" method="post" class="form-inline">
+                                                        <input type="hidden" name="CarFeatureId" value="@item.CarFeatureId" />
+                                                        <input type="hidden" name="CarId" value="@item.CarId" />
+                                                        <input type="hidden" name="FeatureId" value="@item.FeatureId" />
+                                                        <label class="mr-2">
+                                                            <input type="checkbox" name="Available" value="true" checked="@item.Available" />
+                                                            Mevcut
+                                                        </label>
+                                                        <input type="hidden" name="Available" value="false" />
+                                                        <button type="submit" class="btn btn-outline-success btn-sm">Durumu Kaydet</button>
+                                                    </form>
+                                                </td>
+                                                <td>
+                                                    <form asp-action="RemoveCarFeature" method="post">
+                                                        <input type="hidden" name="id" value="@item.CarFeatureId" />
+                                                        <input type="hidden" name="carId" value="@carId" />
+                                                        <button type="submit" class="btn btn-outline-danger btn-sm">Sil</button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <tr>
+                                            <td colspan="3">Bu araç için kayıtlı özellik bulunmuyor.</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

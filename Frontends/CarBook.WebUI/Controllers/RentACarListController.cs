@@ -50,7 +50,7 @@ namespace CarBook.WebUI.Controllers
             ViewBag.timeoff = timeoff;
             ViewBag.locationId = targetLocationId;
 
-            var client = _httpClientFactory.CreateClient();
+            var client = _httpClientFactory.CreateClient("CarBookApi");
             var filterObj = new
             {
                 LocationId = targetLocationId,
@@ -58,7 +58,7 @@ namespace CarBook.WebUI.Controllers
             };
 
             var stringContent = new StringContent(JsonConvert.SerializeObject(filterObj), Encoding.UTF8, "application/json");
-            var responseMessage = await client.PostAsync("https://localhost:7014/api/RentACars", stringContent);
+            var responseMessage = await client.PostAsync("api/RentACars", stringContent);
 
             if (responseMessage.IsSuccessStatusCode)
             {
